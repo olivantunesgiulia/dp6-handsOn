@@ -828,6 +828,7 @@
 
             // EVENTO GA4 #1: view_item_list (Disparado quando a vitrine de produtos é exibida)
             pushEcommerceEvent('view_item_list', {
+                currency: CURRENCY,
                 item_list_id: LIST_ID,
                 item_list_name: LIST_NAME,
                 items: PRODUCTS.map((p, i) => formatGA4Item(p, 1, i))
