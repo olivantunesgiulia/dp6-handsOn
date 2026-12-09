@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- ============================================================================ -->
+    <!-- ESPAÇO PARA O SNIPPET DO GOOGLE TAG MANAGER (GTM) - HEAD                     -->
+    <!-- Cole o código do GTM da tag <head> aqui, o mais alto possível.               -->
+    <!-- Exemplo:                                                                     -->
+    <!-- <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':           -->
+    <!-- new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],    -->
+    <!-- j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=        -->
+    <!-- 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f); -->
+    <!-- })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>             -->
+    <!-- ============================================================================ -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DP6 Tech Store - Simulador de E-commerce GA4</title>
+
+    <style>
+        /* ==========================================================================
+           1. ESTILOS E DESIGN SYSTEM (Mesma identidade visual da index.html - DP6)
+           Paleta: Azul Escuro Institucional (#0c1f40), Azul Claro Tecnológico (#00a6ce),
+                   Branco (#ffffff), Cinza Fundo (#f4f7f6)
+           ========================================================================== */
+        :root {
+            --dp6-dark-blue: #0c1f40;
+            --dp6-light-blue: #00a6ce;
+            --dp6-light-blue-hover: #008eb3;
+            --dp6-white: #ffffff;
+            --dp6-gray: #f4f7f6;
+            --dp6-border: #dce3e8;
+            --dp6-text: #333333;
+            --dp6-muted: #667580;
+            --dp6-danger: #d93838;
+            --dp6-success: #16a34a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--dp6-gray);
+            color: var(--dp6-text);
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--dp6-dark-blue);
+            color: var(--dp6-white);
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        header .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--dp6-light-blue);
+            text-decoration: none;
+        }
+
+        header .logo span {
+            color: var(--dp6-white);
+            font-weight: 400;
+            font-size: 18px;
+        }
+
+        header nav {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        header nav a {
+            color: var(--dp6-white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        header nav a:hover {
+            color: var(--dp6-light-blue);
+        }
+
+        .cart-trigger {
+            background-color: var(--dp6-light-blue);
+            color: var(--dp6-white);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .cart-trigger:hover {
+            background-color: var(--dp6-light-blue-hover);
+        }
+
+        .cart-badge {
+            background-color: var(--dp6-dark-blue);
+            color: var(--dp6-white);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            background: linear-gradient(135deg, var(--dp6-dark-blue) 0%, #1a3668 100%);
+            color: var(--dp6-white);
+            padding: 60px 5%;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 14px;
+            color: var(--dp6-light-blue);
+        }
+
+        .hero p {
+            font-size: 18px;
+            max-width: 760px;
+            margin: 0 auto;
+            opacity: 0.92;
+        }
+
+        /* CATÁLOGO DE PRODUTOS */
+        .catalog {
+            padding: 50px 5%;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .catalog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .catalog-header h2 {
+            font-size: 28px;
+            color: var(--dp6-dark-blue);
+        }
+
+        .catalog-tag {
+            font-size: 13px;
+            background-color: #e0f4fa;
+            color: var(--dp6-dark-blue);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+        }
+
+        .product-card {
+            background-color: var(--dp6-white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+            border-top: 4px solid var(--dp6-light-blue);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 18px rgba(12, 31, 64, 0.12);
+        }
+
+        .product-visual {
+            height: 170px;
+            background: linear-gradient(135deg, #eef4f8 0%, #dce9f2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--dp6-dark-blue);
+            cursor: pointer;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .product-visual svg {
+            width: 56px;
+            height: 56px;
+            stroke: var(--dp6-dark-blue);
+            margin-bottom: 8px;
+        }
+
+        .product-sku {
+            font-size: 11px;
+            color: var(--dp6-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .product-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-category {
+            font-size: 12px;
+            color: var(--dp6-light-blue);
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .product-title {
+            font-size: 18px;
+            color: var(--dp6-dark-blue);
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .product-title:hover {
+            color: var(--dp6-light-blue);
+        }
+
+        .product-desc {
+            font-size: 14px;
+            color: var(--dp6-muted);
+            margin-bottom: 16px;
+            flex-grow: 1;
+        }
+
+        .product-price {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--dp6-dark-blue);
+            margin-bottom: 16px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background-color: var(--dp6-light-blue);
+            color: var(--dp6-white);
+            border: none;
+            padding: 11px 14px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dp6-light-blue-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--dp6-dark-blue);
+            border: 1px solid var(--dp6-dark-blue);
+            padding: 11px 14px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--dp6-dark-blue);
+            color: var(--dp6-white);
+        }
+
+        /* MODAIS E DRAWER DO CARRINHO */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(12, 31, 64, 0.65);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background-color: var(--dp6-white);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            border-top: 5px solid var(--dp6-light-blue);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--dp6-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            color: var(--dp6-dark-blue);
+            font-size: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--dp6-muted);
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: var(--dp6-dark-blue);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--dp6-border);
+            background-color: var(--dp6-gray);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* ITENS DO CARRINHO */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--dp6-border);
+            gap: 12px;
+        }
+
+        .cart-item-info h4 {
+            color: var(--dp6-dark-blue);
+            font-size: 15px;
+        }
+
+        .cart-item-info p {
+            font-size: 13px;
+            color: var(--dp6-muted);
+        }
+
+        .btn-remove {
+            background-color: transparent;
+            color: var(--dp6-danger);
+            border: 1px solid var(--dp6-danger);
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-remove:hover {
+            background-color: var(--dp6-danger);
+            color: var(--dp6-white);
+        }
+
+        .cart-summary {
+            margin-top: 18px;
+            padding-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--dp6-dark-blue);
+        }
+
+        .empty-cart-msg {
+            text-align: center;
+            color: var(--dp6-muted);
+            padding: 30px 0;
+        }
+
+        /* FORMULÁRIO DE CHECKOUT */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--dp6-dark-blue);
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 15px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--dp6-light-blue);
+        }
+
+        .order-success {
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        .order-success h4 {
+            color: var(--dp6-success);
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        /* TOAST PEDAGÓGICO DE DATALAYER */
+        .dl-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--dp6-dark-blue);
+            color: var(--dp6-white);
+            padding: 14px 18px;
+            border-radius: 6px;
+            border-left: 4px solid var(--dp6-light-blue);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            font-size: 13px;
+            z-index: 300;
+            max-width: 340px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+        }
+
+        .dl-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dl-toast strong {
+            color: var(--dp6-light-blue);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* FOOTER */
+        footer {
+            background-color: #061022;
+            color: var(--dp6-white);
+            text-align: center;
+            padding: 24px 5%;
+            font-size: 14px;
+            margin-top: 60px;
+        }
+
+        footer a {
+            color: var(--dp6-light-blue);
+            text-decoration: none;
+        }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 14px;
+            }
+            .hero h1 { font-size: 32px; }
+            .product-actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ============================================================================ -->
+    <!-- ESPAÇO PARA O SNIPPET DO GOOGLE TAG MANAGER (GTM) - BODY                     -->
+    <!-- Cole o código do GTM da tag <body> aqui, logo após a abertura da tag body.   -->
+    <!-- Exemplo:                                                                     -->
+    <!-- <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXX" -->
+    <!-- height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript> -->
+    <!-- ============================================================================ -->
+
+    <!-- HEADER -->
+    <header data-section="header">
+        <a href="ecommerce.html" class="logo">DP6 <span>Tech Store</span></a>
+        <nav>
+            <a href="index.html">Masterclass (Home)</a>
+            <a href="#catalogo">Catálogo</a>
+            <button type="button" class="cart-trigger" id="open-cart-btn" data-ecom-action="true">
+                Carrinho <span class="cart-badge" id="cart-count">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1>Hardware para Times de Dados</h1>
+        <p>Ambiente pedagógico simulando um e-commerce completo com eventos recomendados de <strong>Google Analytics 4 (GA4)</strong> no <code>window.dataLayer</code>. Abra o Console (F12) para inspecionar cada disparo.</p>
+    </section>
+
+    <!-- CATÁLOGO DE PRODUTOS -->
+    <main class="catalog" id="catalogo">
+        <div class="catalog-header">
+            <h2>Vitrine em Destaque</h2>
+            <span class="catalog-tag">Lista: vitrine-principal-tech</span>
+        </div>
+
+        <!-- Os cards de produtos são renderizados dinamicamente via JavaScript -->
+        <div class="products-grid" id="products-grid"></div>
+    </main>
+
+    <!-- MODAL: DETALHES DO PRODUTO (dispara view_item) -->
+    <div class="overlay" id="product-modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-prod-title">Detalhes do Produto</h3>
+                <button type="button" class="close-btn" id="close-product-modal" data-ecom-action="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="product-category" id="modal-prod-category"></p>
+                <p class="product-sku" id="modal-prod-sku" style="margin-bottom: 12px;"></p>
+                <p id="modal-prod-desc" style="margin-bottom: 18px; color: var(--dp6-text);"></p>
+                <div class="product-price" id="modal-prod-price"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="cancel-product-modal" data-ecom-action="true">Fechar</button>
+                <button type="button" class="btn-primary" id="modal-add-to-cart-btn" data-ecom-action="true">Adicionar ao Carrinho</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CARRINHO DE COMPRAS (dispara view_cart, remove_from_cart, begin_checkout) -->
+    <div class="overlay" id="cart-modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Seu Carrinho</h3>
+                <button type="button" class="close-btn" id="close-cart-modal" data-ecom-action="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="cart-items-container"></div>
+                <div class="cart-summary" id="cart-summary" style="display: none;">
+                    <span>Total:</span>
+                    <span id="cart-total-value">R$ 0,00</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="continue-shopping-btn" data-ecom-action="true">Continuar Comprando</button>
+                <button type="button" class="btn-primary" id="checkout-btn" data-ecom-action="true" style="display: none;">Finalizar Compra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CHECKOUT SIMULADO (dispara purchase) -->
+    <div class="overlay" id="checkout-modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Finalizar Pedido</h3>
+                <button type="button" class="close-btn" id="close-checkout-modal" data-ecom-action="true">&times;</button>
+            </div>
+            <div class="modal-body" id="checkout-body">
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label for="buyer-name">Nome Completo *</label>
+                        <input type="text" id="buyer-name" required placeholder="Ex: Ana Silva">
+                    </div>
+                    <div class="form-group">
+                        <label for="buyer-email">E-mail *</label>
+                        <input type="email" id="buyer-email" required placeholder="ana@empresa.com.br">
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-method">Forma de Pagamento *</label>
+                        <select id="payment-method" required>
+                            <option value="cartao-credito">Cartão de Crédito</option>
+                            <option value="pix">PIX</option>
+                            <option value="boleto">Boleto Bancário</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="coupon-code">Cupom de Desconto (Opcional)</label>
+                        <input type="text" id="coupon-code" placeholder="Ex: DP6DATA10">
+                    </div>
+                    <div class="cart-summary" style="margin-bottom: 16px;">
+                        <span>Total (+ Frete R$ 29,90):</span>
+                        <span id="checkout-total-value">R$ 0,00</span>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 14px;" data-ecom-action="true">Confirmar Compra</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST PEDAGÓGICO (Exibe em tempo real o nome do evento disparado) -->
+    <div class="dl-toast" id="dl-toast">
+        <strong id="dl-toast-event">dataLayer.push()</strong>
+        <span id="dl-toast-detail">Verifique o objeto completo no Console.</span>
+    </div>
+
+    <!-- FOOTER -->
+    <footer data-section="footer">
+        <p>&copy; 2026 DP6 Tech Store Concept. Simulador pedagógico de E-commerce GA4.</p>
+        <p>Voltar para <a href="index.html">Landing Page Masterclass</a> | Visite <a href="https://www.dp6.com.br" target="_blank">dp6.com.br</a></p>
+    </footer>
+
+    <!-- ============================================================================
+         LÓGICA DO E-COMMERCE E DATALAYER PADRÃO GA4 (GOOGLE ANALYTICS 4)
+         ============================================================================ -->
+    <script>
+        /**
+         * 1. INICIALIZAÇÃO DO DATALAYER
+         */
+        window.dataLayer = window.dataLayer || [];
+
+        const NOME_DA_PAGINA = 'ecommerce-tech-store';
+        const CURRENCY = 'BRL';
+        const LIST_ID = 'vitrine_principal_tech';
+        const LIST_NAME = 'Vitrine Principal Tech';
+        const SHIPPING_COST = 29.90;
+
+        /**
+         * 2. CATÁLOGO MOCKADO DE PRODUTOS DE TECNOLOGIA
+         * Cada objeto segue propriedades fáceis de mapear para o array `items` do GA4.
+         */
+        const PRODUCTS = [
+            {
+                item_id: 'SKU_MON_34',
+                item_name: 'Monitor Ultrawide 34" 4K DataPro',
+                item_brand: 'DP6 Hardware',
+                item_category: 'Monitores',
+                price: 2899.90,
+                desc: 'Painel IPS curvo com calibração de cores para dashboards complexos e multitarefa.'
+            },
+            {
+                item_id: 'SKU_TEC_MEC',
+                item_name: 'Teclado Mecânico Wireless Low-Profile',
+                item_brand: 'KeyData',
+                item_category: 'Periféricos',
+                price: 649.90,
+                desc: 'Switches táteis silenciosos, conexão multi-device Bluetooth e layout ABNT2.'
+            },
+            {
+                item_id: 'SKU_MOU_ERG',
+                item_name: 'Mouse Ergonômico Vertical Precision',
+                item_brand: 'KeyData',
+                item_category: 'Periféricos',
+                price: 389.50,
+                desc: 'Sensor óptico de 8000 DPI com rolagem eletromagnética para planilhas extensas.'
+            },
+            {
+                item_id: 'SKU_HDS_ANC',
+                item_name: 'Headset Noise Cancelling Studio',
+                item_brand: 'AcousticTech',
+                item_category: 'Áudio',
+                price: 1199.00,
+                desc: 'Cancelamento ativo de ruído híbrido e microfone com filtro de voz para calls.'
+            },
+            {
+                item_id: 'SKU_HUB_USBC',
+                item_name: 'Dock Station USB-C 11 em 1 Thunderbolt',
+                item_brand: 'DP6 Hardware',
+                item_category: 'Acessórios',
+                price: 459.00,
+                desc: 'Suporte a dois monitores 4K, Gigabit Ethernet e Power Delivery de 100W.'
+            },
+            {
+                item_id: 'SKU_NBK_PRO',
+                item_name: 'Workstation Ultrabook 32GB RAM 1TB SSD',
+                item_brand: 'CoreSystems',
+                item_category: 'Notebooks',
+                price: 8499.00,
+                desc: 'Processador de alto desempenho otimizado para Python, SQL e containers locais.'
+            }
+        ];
+
+        // Estado do carrinho em memória
+        let cart = [];
+        let currentModalProduct = null;
+
+        /**
+         * 3. UTILITÁRIOS (Formatação de moeda, Toast pedagógico e Sanitização)
+         */
+        function formatBRL(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function sanitizeString(str) {
+            if (!str) return 'indefinido';
+            return str
+                .toString()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9\s-]/g, "")
+                .trim()
+                .replace(/\s+/g, "-");
+        }
+
+        let toastTimer;
+        function showDataLayerToast(eventName, detailText) {
+            const toast = document.getElementById('dl-toast');
+            document.getElementById('dl-toast-event').textContent = `dataLayer.push → ${eventName}`;
+            document.getElementById('dl-toast-detail').textContent = detailText;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        /**
+         * 4. FUNÇÃO AUXILIAR DE DISPARO DE E-COMMERCE (PADRÃO GA4)
+         * BOA PRÁTICA OFICIAL DO GOOGLE:
+         * Antes de cada evento de e-commerce, enviamos `{ ecommerce: null }` para limpar
+         * os dados do objeto anterior no DataLayer do GTM e evitar contaminação entre eventos.
+         */
+        function pushEcommerceEvent(eventName, ecommercePayload) {
+            window.dataLayer.push({ ecommerce: null }); // Limpeza obrigatória (GA4 Best Practice)
+            const payload = {
+                event: eventName,
+                ecommerce: ecommercePayload
+            };
+            window.dataLayer.push(payload);
+            console.log(`[GA4 E-commerce] ${eventName}:`, payload);
+            showDataLayerToast(eventName, 'Objeto GA4 registrado no Console (F12).');
+        }
+
+        /**
+         * Formata um produto no schema exato esperado pelo array `items` do GA4.
+         */
+        function formatGA4Item(product, quantity = 1, index = null) {
+            const item = {
+                item_id: product.item_id,
+                item_name: product.item_name,
+                item_brand: product.item_brand,
+                item_category: product.item_category,
+                price: product.price,
+                quantity: quantity
+            };
+            if (index !== null) {
+                item.index = index;
+            }
+            return item;
+        }
+
+        /**
+         * 5. RENDERIZAÇÃO DO CATÁLOGO E EVENTO `view_item_list`
+         */
+        function renderCatalog() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            PRODUCTS.forEach((product, idx) => {
+                const card = document.createElement('article');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-visual" data-select-id="${product.item_id}" data-index="${idx}" data-ecom-action="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                        <span class="product-sku">${product.item_id}</span>
+                    </div>
+                    <div class="product-body">
+                        <span class="product-category">${product.item_category} • ${product.item_brand}</span>
+                        <h3 class="product-title" data-select-id="${product.item_id}" data-index="${idx}" data-ecom-action="true">${product.item_name}</h3>
+                        <p class="product-desc">${product.desc}</p>
+                        <div class="product-price">${formatBRL(product.price)}</div>
+                        <div class="product-actions">
+                            <button type="button" class="btn-secondary" data-select-id="${product.item_id}" data-index="${idx}" data-ecom-action="true">Detalhes</button>
+                            <button type="button" class="btn-primary" data-add-id="${product.item_id}" data-index="${idx}" data-ecom-action="true">Adicionar</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // EVENTO GA4 #1: view_item_list (Disparado quando a vitrine de produtos é exibida)
+            pushEcommerceEvent('view_item_list', {
+                item_list_id: LIST_ID,
+                item_list_name: LIST_NAME,
+                items: PRODUCTS.map((p, i) => formatGA4Item(p, 1, i))
+            });
+        }
+
+        /**
+         * 6. INTERAÇÕES DE PRODUTO: `select_item`, `view_item` e `add_to_cart`
+         */
+        document.getElementById('products-grid').addEventListener('click', function(event) {
+            const selectEl = event.target.closest('[data-select-id]');
+            const addEl = event.target.closest('[data-add-id]');
+
+            if (selectEl) {
+                const productId = selectEl.getAttribute('data-select-id');
+                const index = parseInt(selectEl.getAttribute('data-index'), 10);
+                const product = PRODUCTS.find(p => p.item_id === productId);
+                if (product) {
+                    // EVENTO GA4 #2: select_item (Clique em um produto dentro de uma lista)
+                    pushEcommerceEvent('select_item', {
+                        item_list_id: LIST_ID,
+                        item_list_name: LIST_NAME,
+                        items: [formatGA4Item(product, 1, index)]
+                    });
+                    openProductModal(product);
+                }
+            } else if (addEl) {
+                const productId = addEl.getAttribute('data-add-id');
+                const product = PRODUCTS.find(p => p.item_id === productId);
+                if (product) {
+                    addToCart(product, 1);
+                }
+            }
+        });
+
+        function openProductModal(product) {
+            currentModalProduct = product;
+            document.getElementById('modal-prod-title').textContent = product.item_name;
+            document.getElementById('modal-prod-category').textContent = `${product.item_category} • ${product.item_brand}`;
+            document.getElementById('modal-prod-sku').textContent = `Código: ${product.item_id}`;
+            document.getElementById('modal-prod-desc').textContent = product.desc;
+            document.getElementById('modal-prod-price').textContent = formatBRL(product.price);
+            document.getElementById('product-modal-overlay').classList.add('active');
+
+            // EVENTO GA4 #3: view_item (Visualização da página/modal de detalhes do produto)
+            pushEcommerceEvent('view_item', {
+                currency: CURRENCY,
+                value: product.price,
+                items: [formatGA4Item(product, 1)]
+            });
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal-overlay').classList.remove('active');
+            currentModalProduct = null;
+        }
+
+        document.getElementById('close-product-modal').addEventListener('click', closeProductModal);
+        document.getElementById('cancel-product-modal').addEventListener('click', closeProductModal);
+        document.getElementById('modal-add-to-cart-btn').addEventListener('click', function() {
+            if (currentModalProduct) {
+                addToCart(currentModalProduct, 1);
+                closeProductModal();
+            }
+        });
+
+        function addToCart(product, quantityToAdd = 1) {
+            const existing = cart.find(item => item.item_id === product.item_id);
+            if (existing) {
+                existing.quantity += quantityToAdd;
+            } else {
+                cart.push({ ...product, quantity: quantityToAdd });
+            }
+            updateCartBadge();
+
+            // EVENTO GA4 #4: add_to_cart (Envia apenas a quantidade adicionada na ação)
+            pushEcommerceEvent('add_to_cart', {
+                currency: CURRENCY,
+                value: Number((product.price * quantityToAdd).toFixed(2)),
+                items: [formatGA4Item(product, quantityToAdd)]
+            });
+        }
+
+        function getCartTotal() {
+            return Number(cart.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2));
+        }
+
+        function updateCartBadge() {
+            const totalQty = cart.reduce((acc, item) => acc + item.quantity, 0);
+            document.getElementById('cart-count').textContent = totalQty;
+        }
+
+        /**
+         * 7. CARRINHO: `view_cart`, `remove_from_cart` e `begin_checkout`
+         */
+        function renderCartModal() {
+            const container = document.getElementById('cart-items-container');
+            const summary = document.getElementById('cart-summary');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="empty-cart-msg">Seu carrinho está vazio. Adicione produtos do catálogo.</p>';
+                summary.style.display = 'none';
+                checkoutBtn.style.display = 'none';
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <h4>${item.item_name}</h4>
+                        <p>Qtd: ${item.quantity} × ${formatBRL(item.price)} = <strong>${formatBRL(item.price * item.quantity)}</strong></p>
+                    </div>
+                    <button type="button" class="btn-remove" data-remove-id="${item.item_id}" data-ecom-action="true">Remover</button>
+                </div>
+            `).join('');
+
+            document.getElementById('cart-total-value').textContent = formatBRL(getCartTotal());
+            summary.style.display = 'flex';
+            checkoutBtn.style.display = 'inline-block';
+        }
+
+        document.getElementById('open-cart-btn').addEventListener('click', function() {
+            renderCartModal();
+            document.getElementById('cart-modal-overlay').classList.add('active');
+
+            // EVENTO GA4 #5: view_cart (Visualização do carrinho)
+            pushEcommerceEvent('view_cart', {
+                currency: CURRENCY,
+                value: getCartTotal(),
+                items: cart.map(item => formatGA4Item(item, item.quantity))
+            });
+        });
+
+        function closeCartModal() {
+            document.getElementById('cart-modal-overlay').classList.remove('active');
+        }
+
+        document.getElementById('close-cart-modal').addEventListener('click', closeCartModal);
+        document.getElementById('continue-shopping-btn').addEventListener('click', closeCartModal);
+
+        // Remoção de item do carrinho
+        document.getElementById('cart-items-container').addEventListener('click', function(event) {
+            const removeBtn = event.target.closest('[data-remove-id]');
+            if (!removeBtn) return;
+
+            const itemId = removeBtn.getAttribute('data-remove-id');
+            const itemToRemove = cart.find(i => i.item_id === itemId);
+            if (!itemToRemove) return;
+
+            cart = cart.filter(i => i.item_id !== itemId);
+            updateCartBadge();
+            renderCartModal();
+
+            // EVENTO GA4 #6: remove_from_cart (Remoção de produto do carrinho)
+            pushEcommerceEvent('remove_from_cart', {
+                currency: CURRENCY,
+                value: Number((itemToRemove.price * itemToRemove.quantity).toFixed(2)),
+                items: [formatGA4Item(itemToRemove, itemToRemove.quantity)]
+            });
+        });
+
+        // Iniciar Checkout
+        document.getElementById('checkout-btn').addEventListener('click', function() {
+            if (cart.length === 0) return;
+
+            closeCartModal();
+            const totalWithShipping = Number((getCartTotal() + SHIPPING_COST).toFixed(2));
+            document.getElementById('checkout-total-value').textContent = formatBRL(totalWithShipping);
+            document.getElementById('checkout-modal-overlay').classList.add('active');
+
+            // EVENTO GA4 #7: begin_checkout (Início do fluxo de finalização de compra)
+            pushEcommerceEvent('begin_checkout', {
+                currency: CURRENCY,
+                value: getCartTotal(),
+                items: cart.map(item => formatGA4Item(item, item.quantity))
+            });
+        });
+
+        /**
+         * 8. FINALIZAÇÃO DA COMPRA: `add_payment_info` e `purchase`
+         */
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal-overlay').classList.remove('active');
+        }
+
+        document.getElementById('close-checkout-modal').addEventListener('click', closeCheckoutModal);
+
+        document.getElementById('checkout-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const buyerName = document.getElementById('buyer-name').value.trim();
+            const buyerEmail = document.getElementById('buyer-email').value.trim();
+            const paymentMethod = document.getElementById('payment-method').value;
+            const coupon = document.getElementById('coupon-code').value.trim().toUpperCase();
+
+            // Garante que os eventos finais só disparem se os campos obrigatórios estiverem válidos
+            if (!buyerName || !buyerEmail || cart.length === 0) {
+                console.warn('Checkout inválido. Eventos de compra não disparados.');
+                return;
+            }
+
+            const subtotal = getCartTotal();
+            const tax = Number((subtotal * 0.05).toFixed(2)); // Simulação de imposto (5%)
+            const finalValue = Number((subtotal + SHIPPING_COST).toFixed(2));
+            const transactionId = 'TXN-' + Date.now();
+            const purchasedItems = cart.map(item => formatGA4Item(item, item.quantity));
+
+            // EVENTO GA4 #8: add_payment_info (Informação de pagamento submetida)
+            pushEcommerceEvent('add_payment_info', {
+                currency: CURRENCY,
+                value: finalValue,
+                payment_type: paymentMethod,
+                ...(coupon && { coupon: coupon }),
+                items: purchasedItems
+            });
+
+            // EVENTO GA4 #9: purchase (Transação concluída com sucesso)
+            pushEcommerceEvent('purchase', {
+                transaction_id: transactionId,
+                value: finalValue,
+                tax: tax,
+                shipping: SHIPPING_COST,
+                currency: CURRENCY,
+                ...(coupon && { coupon: coupon }),
+                items: purchasedItems
+            });
+
+            // Limpa carrinho e exibe confirmação visual
+            cart = [];
+            updateCartBadge();
+            this.reset();
+            closeCheckoutModal();
+            alert(`Pedido ${transactionId} confirmado com sucesso!\nEvento "purchase" disparado no window.dataLayer. Confira o Console (F12).`);
+        });
+
+        /**
+         * 9. RASTREAMENTO GENÉRICO DE CLIQUES (COMPATÍVEL COM A index.html)
+         * Mantém o padrão de evento `clique` sanitizado para links de navegação
+         * que não pertencem ao fluxo específico de e-commerce GA4.
+         */
+        document.addEventListener('click', function(event) {
+            const el = event.target.closest('a, button');
+            if (!el) return;
+
+            // Ignora elementos que já possuem eventos dedicados de E-commerce GA4
+            if (el.hasAttribute('data-ecom-action')) return;
+
+            let tipoElemento = 'link';
+            if (el.closest('header')) tipoElemento = 'link-header';
+            else if (el.closest('footer')) tipoElemento = 'link-footer';
+
+            const tituloElemento = el.textContent || el.innerText || el.getAttribute('title');
+
+            window.dataLayer.push({
+                'event': 'clique',
+                'custom_section': sanitizeString(NOME_DA_PAGINA),
+                'custom_type': sanitizeString(tipoElemento),
+                'custom_title': sanitizeString(tituloElemento)
+            });
+
+            console.log('[Clique Padrão] dataLayer.push:', window.dataLayer[window.dataLayer.length - 1]);
+        });
+
+        // Inicializa o catálogo e dispara o view_item_list ao carregar a página
+        document.addEventListener('DOMContentLoaded', renderCatalog);
+    </script>
+</body>
+</html>
