@@ -1047,15 +1047,28 @@
             });
 
             // EVENTO GA4 #9: purchase (Transação concluída com sucesso)
-            pushEcommerceEvent('purchase', {
-                transaction_id: transactionId,
-                value: finalValue,
-                tax: tax,
-                shipping: SHIPPING_COST,
-                currency: CURRENCY,
-                ...(coupon && { coupon: coupon }),
-                items: purchasedItems
-            });
+            window.dataLayer.push({ ecommerce: null });
+            const purchasePayload = {
+                event: 'purchase',
+                // Dados pessoais separados do objeto ecommerce
+                user_data: {
+                    email: buyerEmail.toLowerCase(),
+                    nome: buyerName
+                },
+                ecommerce: {
+                    transaction_id: transactionId,
+                    value: finalValue,
+                    tax: tax,
+                    shipping: SHIPPING_COST,
+                    currency: CURRENCY,
+                    payment_type: paymentMethod,
+                    ...(coupon && { coupon: coupon }),
+                    items: purchasedItems
+                }
+            };
+            window.dataLayer.push(purchasePayload);
+            console.log('[GA4 E-commerce] purchase:', purchasePayload);
+            showDataLayerToast('purchase', 'Objeto GA4 + user_data registrado no Console (F12).');
 
             // Limpa carrinho e exibe confirmação visual
             cart = [];
