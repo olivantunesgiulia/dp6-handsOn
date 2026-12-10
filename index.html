@@ -314,6 +314,9 @@
                     <label for="email">E-mail Corporativo *</label>
                     <input type="email" id="email" name="email" required placeholder="seu@email.com">
                 </div>
+                <div class="form-group>
+                    <label for="telefone"> Telefone / Whatsapp *</label>
+                    <input type="tel" id="telefone" name="telefone" required placeholder="(11)99999-9999">
                 <div class="form-group">
                     <label for="cargo">Cargo / Empresa *</label>
                     <input type="text" id="cargo" name="cargo" required placeholder="Analista na Empresa X">
@@ -408,6 +411,12 @@
             console.log('DataLayer Push (Clique):', window.dataLayer[window.dataLayer.length - 1]);
         });
 
+        function formatPhoneE164(phone)  {
+            const digits = phone.replace(/\D/g, ''); // Remove parênteses, espaços e hífens
+            if (!digits) return '';
+            return digits.startsWith('55') && digits.length >= 12 ? '+' + digits : '+55' + digits;
+        }
+
         /**
          * 4. RASTREAMENTO DE SUBMIT DE FORMULÁRIO (COM VALIDAÇÃO)
          * O datalayer SÓ DEVE DISPARAR se todos os campos obrigatórios estiverem preenchidos.
@@ -423,9 +432,10 @@
             // mas validamos no JS para garantir a integridade da regra de negócio).
             const nomeValue = document.getElementById('nome').value.trim();
             const emailValue = document.getElementById('email').value.trim();
+            const telefoneValue = document.getElementById('telefone').value.trim();
             const cargoValue = document.getElementById('cargo').value.trim();
 
-            if (nomeValue !== '' && emailValue !== '' && cargoValue !== '') {
+            if (nomeValue !== '' && emailValue !== '' && telefoneValue !== '' && cargoValue !== '') {
                 // Se tudo está preenchido, então disparamos o DataLayer de Submit
                 window.dataLayer.push({
                     'event': 'clique',
@@ -437,7 +447,8 @@
                     // Dados pessoais (Somente para Google Ads EC / CRM, NÃO ENVIAR AO GA)
                     'user_data': {
                         'email': emailValue.toLowerCase(),
-                        'nome': nomeValue
+                        'nome': nomeValue,
+                        'phone_number': formatPhoneE164(telefoneValue)
                     }
                 });
                 
