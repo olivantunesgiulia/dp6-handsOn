@@ -432,6 +432,13 @@
                     'custom_section': sanitizeString(NOME_DA_PAGINA),
                     'custom_type': sanitizeString('submit'),
                     'custom_title': sanitizeString('enviar-formulario-lead')
+                    // Dado não pessoal (pode ser enviado ao GA como parâmetro customizado)
+                    'form_cargo_empresa': sanitizeString(cargoValue),
+                    // Dados pessoais (Somente para Google Ads EC / CRM, NÃO ENVIAR AO GA)
+                    'user_data': {
+                        'email': emailValue.toLowerCase(),
+                        'nome': nomeValue
+                    }
                 });
                 
                 console.log('DataLayer Push (Submit Válido):', window.dataLayer[window.dataLayer.length - 1]);
