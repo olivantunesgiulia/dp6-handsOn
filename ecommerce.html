@@ -622,6 +622,10 @@
                         <input type="email" id="buyer-email" required placeholder="ana@empresa.com.br">
                     </div>
                     <div class="form-group">
+                        <label for="buyer-phone">Telefone / Whatsapp *</label>
+                        <input type="tel" id="buyer-phone" required placeholder="(11)99999-9999">
+                    </div>
+                    <div class="form-group">
                         <label for="payment-method">Forma de Pagamento *</label>
                         <select id="payment-method" required>
                             <option value="cartao-credito">Cartão de Crédito</option>
@@ -1022,11 +1026,12 @@
 
             const buyerName = document.getElementById('buyer-name').value.trim();
             const buyerEmail = document.getElementById('buyer-email').value.trim();
+            const buyerPhone = document.getElementById('buyer-phone').value.trim();
             const paymentMethod = document.getElementById('payment-method').value;
             const coupon = document.getElementById('coupon-code').value.trim().toUpperCase();
 
             // Garante que os eventos finais só disparem se os campos obrigatórios estiverem válidos
-            if (!buyerName || !buyerEmail || cart.length === 0) {
+            if (!buyerName || !buyerEmail || !buyerPhone || cart.length === 0) {
                 console.warn('Checkout inválido. Eventos de compra não disparados.');
                 return;
             }
@@ -1053,7 +1058,8 @@
                 // Dados pessoais separados do objeto ecommerce
                 user_data: {
                     email: buyerEmail.toLowerCase(),
-                    nome: buyerName
+                    nome: buyerName,
+                    phone_number: formatPhoneE164(buyerPhone)
                 },
                 ecommerce: {
                     transaction_id: transactionId,
