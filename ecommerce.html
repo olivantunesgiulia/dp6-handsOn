@@ -752,6 +752,12 @@
                 .replace(/\s+/g, "-");
         }
 
+        function formatPhoneE164(phone) {
+            const digits = phone.replace(/\D/g, ''); // Remove parênteses, espaços e hífens
+            if (!digits) return '';
+            return digits.startsWith('55') && digits.length >= 12 ? '+' + digits : '+55' + digits;
+        }
+
         let toastTimer;
         function showDataLayerToast(eventName, detailText) {
             const toast = document.getElementById('dl-toast');
